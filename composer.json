@@ -21,7 +21,7 @@
   },
   "require": {
     "php": "~8.4.0 || ~8.5.0",
-    "nette/di": "^3.2.8",
+    "nette/di": "^3.2.9",
     "nette/schema": "^1.4.0",
     "sentry/sentry": "^4.38.0"
   },
