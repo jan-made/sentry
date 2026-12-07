@@ -35,7 +35,7 @@
     "phpstan/phpstan-deprecation-rules": "^2.0.6",
     "phpstan/phpstan-nette": "^2.0.15",
     "phpstan/phpstan-strict-rules": "^2.1.2",
-    "tracy/tracy": "^2.12.2"
+    "tracy/tracy": "^2.12.3"
   },
   "suggest": {
     "http-interop/http-factory-guzzle": "Recomended Guzzle HTTP Factory",
