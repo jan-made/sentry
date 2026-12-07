@@ -34,7 +34,7 @@
     "phpstan/phpstan": "^2.4.0",
     "phpstan/phpstan-deprecation-rules": "^2.0.6",
     "phpstan/phpstan-nette": "^2.0.16",
-    "phpstan/phpstan-strict-rules": "^2.1.2",
+    "phpstan/phpstan-strict-rules": "^2.1.3",
     "tracy/tracy": "^2.12.3"
   },
   "suggest": {
