@@ -37,6 +37,10 @@ class SentryExtensionTest extends TestCase
 			$collection = $client->getOptions()->getDataCollection();
 			Assert::false($collection->shouldCollectUserInfo());
 			Assert::same('off', $collection->getCookies()->getMode());
+			Assert::same('off', $collection->getHttpHeaders()['request']->getMode());
+			Assert::same('off', $collection->getHttpHeaders()['response']->getMode());
+			Assert::same([], $collection->getHttpBodies());
+			Assert::same('off', $collection->getUrlQueryParams()->getMode());
 			Assert::same('off', $collection->getStackFrameVariables()->getMode());
 		}
 
@@ -51,6 +55,10 @@ class SentryExtensionTest extends TestCase
 		Assert::same('warning', $transport->events[0]->getMessage());
 		Assert::same('warning', (string) $transport->events[0]->getLevel());
 		Assert::same('failed', $transport->events[1]->getExceptions()[0]->getValue());
+		$lastEventId = interface_exists(HubInterface::class)
+			? SentrySdk::getCurrentHub()->getLastEventId()
+			: SentrySdk::getLastEventId();
+		Assert::same($transport->events[1]->getId(), $lastEventId);
 	}
 
 	public function testDisabledExtensionDoesNotBindClientOrCaptureLogs(): void

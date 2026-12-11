@@ -12,11 +12,9 @@ on:
 
 jobs:
   phpstan:
-    name: "Phpstan (Sentry SDK ${{ matrix.sentry }})"
-    strategy:
-      matrix:
-        sentry: ["^4.39.0", "^5.0.0"]
+    name: "Phpstan"
     uses: contributte/.github/.github/workflows/phpstan.yml@master
     with:
       php: "8.4"
-      composer: "composer update --no-interaction --no-progress --prefer-dist --prefer-stable --with sentry/sentry:${{ matrix.sentry }}"
+      # Static analysis needs the SDK 4 Hub types. Runtime tests cover both majors.
+      composer: "composer update --no-interaction --no-progress --prefer-dist --prefer-stable --with sentry/sentry:^4.39.0"
