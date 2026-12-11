@@ -48,15 +48,13 @@ final class SentryExtension extends CompilerExtension
 		$options = ['dsn' => $this->config->dsn];
 
 		if (!$hasHub) {
-			// SDK 5 collects more data by default than SDK 4 with send_default_pii off.
+			// Keep potentially sensitive request fields out of SDK 5 events by default.
 			$options['data_collection'] = [
 				'user_info' => false,
 				'cookies' => ['mode' => 'off'],
-				'http_headers' => [
-					'request' => ['mode' => 'denyList', 'terms' => ['x-forwarded-for', 'x-real-ip']],
-					'response' => ['mode' => 'off'],
-				],
-				'http_bodies' => ['incomingRequest'],
+				'http_headers' => ['mode' => 'off'],
+				'http_bodies' => [],
+				'url_query_params' => ['mode' => 'off'],
 				'gen_ai' => ['inputs' => false, 'outputs' => false],
 				'database_query_data' => false,
 				'queues' => false,
@@ -86,7 +84,7 @@ final class SentryExtension extends CompilerExtension
 			$builder->addDefinition($this->prefix('sentryLogger'))
 				->setType(ILogger::class)
 				->setFactory(SentryLogger::class, [
-					'hub' => $hasHub ? Reference::fromType(HubInterface::class) : $this->prefix('@client'),
+					'hub' => $hasHub ? Reference::fromType(HubInterface::class) : null,
 					'disabled' => $this->config->disabled,
 				])
 				->setAutowired(false);
