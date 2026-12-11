@@ -1,0 +1,13 @@
+parameters:
+	ignoreErrors:
+		# The Hub API is present only on SDK 4. Check it when that major is installed.
+		-
+			identifier: class.notFound
+			message: '#^Class Sentry\\State\\Hub(?:Interface)? not found\.$#'
+			path: src/DI/SentryExtension.php
+			reportUnmatched: false
+		-
+			identifier: class.notFound
+			message: '#Sentry\\State\\HubInterface#'
+			path: src/Logger/SentryLogger.php
+			reportUnmatched: false

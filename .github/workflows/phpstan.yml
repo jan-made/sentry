@@ -12,7 +12,11 @@ on:
 
 jobs:
   phpstan:
-    name: "Phpstan"
+    name: "Phpstan (Sentry SDK ${{ matrix.sentry }})"
+    strategy:
+      matrix:
+        sentry: ["^4.39.0", "^5.0.0"]
     uses: contributte/.github/.github/workflows/phpstan.yml@master
     with:
       php: "8.4"
+      composer: "composer update --no-interaction --no-progress --prefer-dist --prefer-stable --with sentry/sentry:${{ matrix.sentry }}"
