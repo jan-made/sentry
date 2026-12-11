@@ -2,6 +2,7 @@
 
 namespace Trejjam\Sentry\Logger;
 
+use Sentry\ClientInterface;
 use Sentry\Event;
 use Sentry\Severity;
 use Sentry\State\HubInterface;
@@ -12,7 +13,7 @@ final readonly class SentryLogger implements ILogger
 {
 
 	public function __construct(
-		private HubInterface $hub,
+		private HubInterface|ClientInterface $hub,
 		private bool $disabled
 	)
 	{
