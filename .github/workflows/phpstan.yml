@@ -16,3 +16,5 @@ jobs:
     uses: contributte/.github/.github/workflows/phpstan.yml@master
     with:
       php: "8.4"
+      # Static analysis needs the SDK 4 Hub types. Runtime tests cover both majors.
+      composer: "composer update --no-interaction --no-progress --prefer-dist --prefer-stable --with sentry/sentry:^4.39.0"

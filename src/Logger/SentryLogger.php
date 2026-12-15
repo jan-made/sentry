@@ -7,12 +7,14 @@ use Sentry\Severity;
 use Sentry\State\HubInterface;
 use Throwable;
 use Tracy\ILogger;
+use function Sentry\captureEvent;
+use function Sentry\captureException;
 
 final readonly class SentryLogger implements ILogger
 {
 
 	public function __construct(
-		private HubInterface $hub,
+		private ?HubInterface $hub,
 		private bool $disabled
 	)
 	{
@@ -35,7 +37,11 @@ final readonly class SentryLogger implements ILogger
 		$event->setLevel($severity);
 
 		if ($value instanceof Throwable) {
-			$this->hub->captureException($value);
+			if ($this->hub !== null) {
+				$this->hub->captureException($value);
+			} else {
+				captureException($value);
+			}
 
 			return;
 		}
@@ -43,7 +49,11 @@ final readonly class SentryLogger implements ILogger
 		// @phpstan-ignore cast.string
 		$event->setMessage((string) $value);
 
-		$this->hub->captureEvent($event);
+		if ($this->hub !== null) {
+			$this->hub->captureEvent($event);
+		} else {
+			captureEvent($event);
+		}
 	}
 
 	private function getSeverityFromPriority(string $level): ?Severity

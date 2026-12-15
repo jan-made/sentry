@@ -20,6 +20,10 @@ To install the latest version of `jan-made/sentry` use [Composer](https://getcom
 composer require jan-made/sentry
 ```
 
+The `0.5` line supports Sentry PHP SDK `^4.39` and `^5.0`. Composer installs one major version per application.
+On SDK 5, use the `Sentry\ClientInterface` service in place of `Sentry\State\HubInterface`,
+which the SDK removed. The extension's `sentryHub` and `sentrySdk` services are only registered on SDK 4.
+
 ## Documentation
 
 For details on how to use this package, check out our [documentation](.docs).

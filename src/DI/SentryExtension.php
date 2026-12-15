@@ -3,6 +3,7 @@
 namespace Trejjam\Sentry\DI;
 
 use Nette\DI\CompilerExtension;
+use Nette\DI\Definitions\Reference;
 use Nette\PhpGenerator\ClassType;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
@@ -43,33 +44,47 @@ final class SentryExtension extends CompilerExtension
 	public function loadConfiguration(): void
 	{
 		$builder = $this->getContainerBuilder();
+		$hasHub = interface_exists(HubInterface::class);
+		$options = ['dsn' => $this->config->dsn];
+
+		if (!$hasHub) {
+			// Keep potentially sensitive request fields out of SDK 5 events by default.
+			$options['data_collection'] = [
+				'user_info' => false,
+				'cookies' => ['mode' => 'off'],
+				'http_headers' => ['mode' => 'off'],
+				'http_bodies' => [],
+				'url_query_params' => ['mode' => 'off'],
+				'gen_ai' => ['inputs' => false, 'outputs' => false],
+				'database_query_data' => false,
+				'queues' => false,
+				'stack_frame_variables' => false,
+			];
+			$options['max_value_length'] = 1024;
+		}
 
 		$builder->addDefinition($this->prefix('clientBuilder'))
-			->setFactory(
-				ClientBuilder::class . '::create',
-				[
-					[
-						'dsn' => $this->config->dsn,
-					],
-				]
-			);
+			->setFactory(ClientBuilder::class . '::create', [$options]);
 
 		$builder->addDefinition($this->prefix('client'))
 			->setType(ClientInterface::class)
 			->setFactory($this->prefix('@clientBuilder') . '::getClient');
 
-		$builder->addDefinition($this->prefix('sentryHub'))
-			->setType(HubInterface::class)
-			->setFactory(Hub::class);
+		if ($hasHub) {
+			$builder->addDefinition($this->prefix('sentryHub'))
+				->setType(HubInterface::class)
+				->setFactory(Hub::class);
 
-		$builder->addDefinition($this->prefix('sentrySdk'))
-			->setFactory(SentrySdk::class . '::setCurrentHub')
-			->setAutowired(false);
+			$builder->addDefinition($this->prefix('sentrySdk'))
+				->setFactory(SentrySdk::class . '::setCurrentHub')
+				->setAutowired(false);
+		}
 
 		if (interface_exists(ILogger::class)) {
 			$builder->addDefinition($this->prefix('sentryLogger'))
 				->setType(ILogger::class)
 				->setFactory(SentryLogger::class, [
+					'hub' => $hasHub ? Reference::fromType(HubInterface::class) : null,
 					'disabled' => $this->config->disabled,
 				])
 				->setAutowired(false);
@@ -84,7 +99,11 @@ final class SentryExtension extends CompilerExtension
 
 		$initialize = $class->getMethod('initialize');
 
-		$initialize->addBody('$this->getService(?);', [$this->prefix('sentrySdk')]);
+		if (interface_exists(HubInterface::class)) {
+			$initialize->addBody('$this->getService(?);', [$this->prefix('sentrySdk')]);
+		} else {
+			$initialize->addBody('\Sentry\SentrySdk::init($this->getService(?));', [$this->prefix('client')]);
+		}
 	}
 
 }
