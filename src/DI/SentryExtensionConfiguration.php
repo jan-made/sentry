@@ -7,6 +7,8 @@ class SentryExtensionConfiguration
 
 	public string $dsn;
 
+	public ?string $environment = null;
+
 	public bool $disabled;
 
 }

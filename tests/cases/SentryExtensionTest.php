@@ -24,7 +24,7 @@ class SentryExtensionTest extends TestCase
 
 	public function testInitializesClientAndCapturesLogs(): void
 	{
-		$container = $this->createContainer('EnabledSentryContainer', false);
+		$container = $this->createContainer('EnabledSentryContainer', ['environment' => 'local']);
 		$transport = $container->getService('sentry.clientBuilder')->getTransport();
 		$container->initialize();
 
@@ -52,6 +52,7 @@ class SentryExtensionTest extends TestCase
 		$logger->log(new RuntimeException('failed'), ILogger::EXCEPTION);
 
 		Assert::count(2, $transport->events);
+		Assert::same('local', $transport->events[0]->getEnvironment());
 		Assert::same('warning', $transport->events[0]->getMessage());
 		Assert::same('warning', (string) $transport->events[0]->getLevel());
 		Assert::same('failed', $transport->events[1]->getExceptions()[0]->getValue());
@@ -61,10 +62,24 @@ class SentryExtensionTest extends TestCase
 		Assert::same($transport->events[1]->getId(), $lastEventId);
 	}
 
+	public function testOmittedEnvironmentPreservesSdkDefault(): void
+	{
+		// phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable
+		$server = $_SERVER;
+		try {
+			$_SERVER['SENTRY_ENVIRONMENT'] = 'staging';
+			$container = $this->createContainer('DefaultEnvironmentContainer');
+			Assert::same('staging', $container->getService('sentry.client')->getOptions()->getEnvironment());
+		} finally {
+			$_SERVER = $server;
+		}
+		// phpcs:enable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable
+	}
+
 	public function testDisabledExtensionDoesNotBindClientOrCaptureLogs(): void
 	{
 		$activeClient = $this->getActiveClient();
-		$container = $this->createContainer('DisabledSentryContainer', true);
+		$container = $this->createContainer('DisabledSentryContainer', ['disabled' => true]);
 		$transport = $container->getService('sentry.clientBuilder')->getTransport();
 		$container->initialize();
 		Assert::same($activeClient, $this->getActiveClient());
@@ -73,12 +88,13 @@ class SentryExtensionTest extends TestCase
 		Assert::count(0, $transport->events);
 	}
 
-	private function createContainer(string $className, bool $disabled): Container
+	/** @param array<string, mixed> $config */
+	private function createContainer(string $className, array $config = []): Container
 	{
 		$compiler = new Compiler();
 		$compiler->setClassName($className);
 		$compiler->addExtension('sentry', new SentryExtension());
-		$compiler->addConfig(['sentry' => ['dsn' => 'https://test@example.invalid/1', 'disabled' => $disabled]]);
+		$compiler->addConfig(['sentry' => ['dsn' => 'https://test@example.invalid/1'] + $config]);
 		eval($compiler->compile());
 
 		$container = new $className();

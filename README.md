@@ -24,6 +24,19 @@ The `0.5` line supports Sentry PHP SDK `^4.39` and `^5.0`. Composer installs one
 On SDK 5, use the `Sentry\ClientInterface` service in place of `Sentry\State\HubInterface`,
 which the SDK removed. The extension's `sentryHub` and `sentrySdk` services are only registered on SDK 4.
 
+Set `environment` alongside `dsn` in the Nette extension configuration:
+
+```neon
+extensions:
+    sentry: Trejjam\Sentry\DI\SentryExtension
+
+sentry:
+    dsn: %sentry.dsn%
+    environment: production
+```
+
+Omit `environment` to let the SDK read `SENTRY_ENVIRONMENT`.
+
 ## Documentation
 
 For details on how to use this package, check out our [documentation](.docs).
