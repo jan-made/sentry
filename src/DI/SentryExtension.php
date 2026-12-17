@@ -47,6 +47,10 @@ final class SentryExtension extends CompilerExtension
 		$hasHub = interface_exists(HubInterface::class);
 		$options = ['dsn' => $this->config->dsn];
 
+		if ($this->config->environment !== null) {
+			$options['environment'] = $this->config->environment;
+		}
+
 		if (!$hasHub) {
 			// Keep potentially sensitive request fields out of SDK 5 events by default.
 			$options['data_collection'] = [
